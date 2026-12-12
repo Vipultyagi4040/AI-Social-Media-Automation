@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { platformContentSchema } from '@postpilot/shared';
 import { ExternalServiceError } from '../src/lib/errors.js';
-import { orchestratePostGeneration } from '../src/services/aiOrchestrator.js';
+import {
+  generateCaptionVariants,
+  orchestratePostGeneration,
+} from '../src/services/aiOrchestrator.js';
 import { generateValidatedJson, type LlmClient } from '../src/services/llmClient.js';
 
 describe('AI Client & LangGraph Orchestration', () => {
@@ -116,5 +119,62 @@ describe('AI Client & LangGraph Orchestration', () => {
     expect(drafts[0]!.caption).not.toContain('100% effective');
     expect(drafts[0]!.validationResult.blocked).toBe(false);
     expect(completeJson).toHaveBeenCalledTimes(4);
+  });
+
+  it('generates 3 validated A/B/C caption variants and runs claims validation on each', async () => {
+    const completeJson = vi
+      .fn()
+      .mockResolvedValueOnce({
+        rawText: JSON.stringify({
+          variants: [
+            {
+              angle: 'Storytelling',
+              caption: 'Every Friday we roast single-origin beans in small Portland batches.',
+              cta: 'Taste this week’s roast',
+            },
+            {
+              angle: 'Benefit-Led',
+              caption: 'Freshly roasted beans delivered in compostable bags straight to your door.',
+              cta: 'Start your subscription',
+            },
+            {
+              angle: 'Question Hook',
+              caption: 'Ready to upgrade your morning pour-over ritual with ethical single-origin coffee?',
+              cta: 'Explore our blends',
+            },
+          ],
+        }),
+        model: 'mock-gemini',
+      })
+      .mockResolvedValue({
+        rawText: JSON.stringify({ claims: [] }),
+        model: 'mock-gemini',
+      });
+
+    const mockClient: LlmClient = {
+      provider: 'gemini',
+      model: 'mock-gemini',
+      isConfigured: () => true,
+      completeJson,
+    };
+
+    const result = await generateCaptionVariants(
+      {
+        businessName: 'Verdant Roast',
+        industry: 'Coffee',
+        description: 'Small-batch coffee roasted weekly in Portland.',
+        topic: 'Weekly roast',
+        targetAudience: 'Coffee lovers',
+        tone: 'friendly',
+        platform: 'INSTAGRAM',
+        count: 3,
+        hashtags: ['#coffee', '#portland', '#roast', '#morning', '#brew'],
+      },
+      mockClient,
+    );
+
+    expect(result.variants).toHaveLength(3);
+    expect(result.variants[0]!.angle).toBe('Storytelling');
+    expect(result.variants.every((v) => !v.validationResult.blocked)).toBe(true);
   });
 });

@@ -29,8 +29,13 @@ PostPilot is a full-stack TypeScript application built for generating platform-t
   - Automatic retries (up to 4 attempts with exponential backoff: 5s base) and manual **Retry** / **Cancel** controls.
   - Boot reconciliation re-enqueues `SCHEDULED` / `QUEUED` jobs from PostgreSQL if Redis state was flushed.
   - **MockProvider** (clearly labelled `"MOCK – no real post is made"`) with runtime **Force Fail** toggle and configurable failure rate, plus optional **MetaGraphProvider**.
-- **SaaS Dashboard & UI**
-  - KPI cards, 7-day publishing chart, success vs failure ratio, 5-second live polling, inline highlighted compliance warnings, Instagram 2,200-char counter, confirmation dialogs, and dark mode.
+- **SaaS Dashboard & Bonus Capabilities**
+  - KPI cards, 7-day publishing chart, success vs failure ratio, **Server-Sent Events (`GET /api/jobs/stream`)** with 5s polling fallback, inline highlighted compliance warnings, Instagram 2,200-char counter, confirmation dialogs, and dark mode.
+  - **A/B Caption Variants (`POST /api/posts/:id/variants`):** Generate 3 distinct claim-checked caption options (`Storytelling`, `Benefit-Led`, `Question Hook`) and apply one with a click.
+  - **Content Calendar (`/calendar`):** Monthly visual schedule of upcoming, published, and failed jobs.
+  - **Best-Time-to-Post Suggestions:** Quick local-time peak slot presets in the Schedule panel.
+  - **Audit Log CSV Export (`GET /api/posts/:id/history/export`):** Download post approval history with formula-injection neutralization.
+  - **Playwright Browser E2E:** Full browser flow test (`npm run test:e2e -w @postpilot/web`).
 
 ---
 

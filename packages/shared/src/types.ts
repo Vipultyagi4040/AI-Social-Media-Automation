@@ -34,6 +34,13 @@ export interface ValidationResult {
   checkedAt: string;
 }
 
+export interface CaptionVariantDTO {
+  angle: string;
+  caption: string;
+  cta: string;
+  validationResult: ValidationResult;
+}
+
 export interface UserDTO {
   id: string;
   email: string;

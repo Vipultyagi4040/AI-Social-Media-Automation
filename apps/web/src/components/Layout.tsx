@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   BriefcaseIcon,
   CalendarClockIcon,
+  CalendarDaysIcon,
   ChartBarIcon,
   CheckCircle2Icon,
   ClockIcon,
@@ -153,6 +154,12 @@ export function Layout() {
             to: '/jobs',
           },
           {
+            id: 'content-calendar',
+            name: 'Content Calendar',
+            icon: <CalendarDaysIcon />,
+            to: '/calendar',
+          },
+          {
             id: 'jobs-scheduled',
             name: 'Scheduled',
             icon: <CalendarClockIcon />,
@@ -213,6 +220,7 @@ export function Layout() {
       if (status === 'REJECTED') return 'posts-rejected';
       return 'posts-all';
     }
+    if (location.pathname === '/calendar') return 'content-calendar';
     if (location.pathname.startsWith('/jobs')) {
       if (status === 'SCHEDULED') return 'jobs-scheduled';
       if (status === 'PUBLISHED') return 'jobs-published';

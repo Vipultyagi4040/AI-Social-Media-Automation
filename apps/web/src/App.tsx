@@ -10,6 +10,7 @@ import { PostsPage } from './pages/PostsPage.tsx';
 import { PostDetailPage } from './pages/PostDetailPage.tsx';
 import { JobsPage } from './pages/JobsPage.tsx';
 import { JobDetailPage } from './pages/JobDetailPage.tsx';
+import { CalendarPage } from './pages/CalendarPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import type { ReactNode } from 'react';
 
@@ -59,6 +60,7 @@ export function App() {
                 <Route path="/posts/:id" element={<PostDetailPage />} />
                 <Route path="/jobs" element={<JobsPage />} />
                 <Route path="/jobs/:id" element={<JobDetailPage />} />
+                <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

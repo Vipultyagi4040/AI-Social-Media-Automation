@@ -6,13 +6,27 @@ import {
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
+  Download,
   Edit3,
   History,
   RefreshCw,
   Send,
   ShieldAlert,
+  Sparkles,
   XCircle,
 } from 'lucide-react';
+
+function getNextLocalSlot(hour24: number): string {
+  const now = new Date();
+  const slot = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour24, 0, 0, 0);
+  if (slot.getTime() <= now.getTime() + 10 * 60 * 1000) {
+    slot.setDate(slot.getDate() + 1);
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${slot.getFullYear()}-${pad(slot.getMonth() + 1)}-${pad(slot.getDate())}T${pad(
+    slot.getHours(),
+  )}:${pad(slot.getMinutes())}`;
+}
 import { api, ApiClientError } from '../lib/api.ts';
 import { useToast } from '../components/ToastProvider.tsx';
 import { HighlightedText, ValidationPanel } from '../components/ClaimsHighlighter.tsx';
@@ -520,16 +534,40 @@ export function PostDetailPage() {
               </div>
 
               {publishMode === 'schedule' && (
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Scheduled Date & Time ({userTimezone})
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={scheduledLocal}
-                    onChange={(e) => setScheduledLocal(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950"
-                  />
+                <div className="space-y-2">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Scheduled Date & Time ({userTimezone})
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={scheduledLocal}
+                      onChange={(e) => setScheduledLocal(e.target.value)}
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950"
+                    />
+                  </div>
+                  <div>
+                    <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <Sparkles className="h-3 w-3 text-indigo-500" />
+                      Best-time-to-post suggestions:
+                    </p>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {[
+                        { label: '11:00 AM (IG Peak)', hour: 11 },
+                        { label: '1:00 PM (FB Peak)', hour: 13 },
+                        { label: '7:00 PM (Evening)', hour: 19 },
+                      ].map((slot) => (
+                        <button
+                          key={slot.hour}
+                          type="button"
+                          onClick={() => setScheduledLocal(getNextLocalSlot(slot.hour))}
+                          className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                        >
+                          {slot.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -598,7 +636,16 @@ export function PostDetailPage() {
 
           {/* Approval Timeline */}
           <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-semibold">Approval Timeline</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Approval Timeline</h2>
+              <a
+                href={api.getAuditCsvUrl(post.id)}
+                download={`post-${post.id}-audit.csv`}
+                className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <Download className="h-3 w-3" /> Export CSV
+              </a>
+            </div>
             {!post.approvalEvents?.length ? (
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 No approval events yet.

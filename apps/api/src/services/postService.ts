@@ -15,7 +15,11 @@ import {
 import { prisma } from '../lib/prisma.js';
 import { businessRepository } from '../repositories/businessRepository.js';
 import { postRepository } from '../repositories/postRepository.js';
-import { orchestratePostGeneration, regeneratePlatformField } from './aiOrchestrator.js';
+import {
+  generateCaptionVariants,
+  orchestratePostGeneration,
+  regeneratePlatformField,
+} from './aiOrchestrator.js';
 import { validateContentClaims } from './claimsValidatorService.js';
 import type { LlmClient } from './llmClient.js';
 import {
@@ -518,6 +522,82 @@ export const postService = {
       actorName: e.actor?.name,
       createdAt: e.createdAt.toISOString(),
     }));
+  },
+
+  async generateVariants(
+    userId: string,
+    postId: string,
+    input: { platform: Platform; count: number },
+    llmClient?: LlmClient,
+  ) {
+    const post = await postRepository.findByIdForUser(postId, userId);
+    if (!post) {
+      throw new NotFoundError('Post not found');
+    }
+
+    const latestVersion = await postRepository.getLatestVersionForPlatform(postId, input.platform);
+    if (!latestVersion) {
+      throw new NotFoundError(`No version exists for platform ${input.platform}`);
+    }
+
+    return generateCaptionVariants(
+      {
+        businessName: post.business.name,
+        industry: post.business.industry,
+        description: post.business.description,
+        topic: post.topic,
+        targetAudience: post.targetAudience,
+        tone: post.tone,
+        platform: input.platform,
+        count: input.count,
+        hashtags: latestVersion.hashtags,
+      },
+      llmClient,
+    );
+  },
+
+  async exportAuditCsv(userId: string, postId: string): Promise<string> {
+    const post = await postRepository.findByIdForUser(postId, userId);
+    if (!post) {
+      throw new NotFoundError('Post not found');
+    }
+
+    const csvCell = (val: unknown): string => {
+      const str = val === null || val === undefined ? '' : String(val);
+      // Prevent CSV spreadsheet formula injection
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+
+    const headers = [
+      'Timestamp (UTC)',
+      'Post ID',
+      'Topic',
+      'Current Status',
+      'Action',
+      'Actor Name',
+      'Actor Email',
+      'Version ID',
+      'Comment',
+      'Content Snapshot',
+    ];
+
+    const rows = post.approvalEvents.map((ev) => [
+      ev.createdAt.toISOString(),
+      post.id,
+      post.topic,
+      post.status,
+      ev.action,
+      ev.actor?.name ?? '',
+      ev.actor?.email ?? '',
+      ev.versionId,
+      ev.comment ?? '',
+      ev.contentSnapshot ? JSON.stringify(ev.contentSnapshot) : '',
+    ]);
+
+    return [headers.map(csvCell).join(','), ...rows.map((r) => r.map(csvCell).join(','))].join(
+      '\r\n',
+    );
   },
 
   async publish(

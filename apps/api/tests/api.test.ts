@@ -386,4 +386,33 @@ describe('API Integration & Security Tests', () => {
     expect(k1).not.toBe(k3);
     expect(k1).toHaveLength(64);
   });
+
+  it('exports approval audit log as CSV with formula-injection neutralization', async () => {
+    const cookies = await loginCookie();
+    state.currentPost = makePost({
+      status: 'APPROVED',
+      approvalEvents: [
+        {
+          id: 'ev-1',
+          postId: state.postId,
+          versionId: state.versionId,
+          actorId: state.userId,
+          action: 'APPROVED',
+          comment: '=HYPERLINK("http://evil.example","click")',
+          contentSnapshot: { caption: 'Fresh roasted' },
+          createdAt: new Date('2026-12-12T10:00:00.000Z'),
+          actor: { id: state.userId, name: 'Demo User', email: 'demo@postpilot.app' },
+        },
+      ],
+    });
+
+    const res = await request(app)
+      .get(`/api/posts/${state.postId}/history/export`)
+      .set('Cookie', cookies);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/csv');
+    expect(res.text).toContain('Timestamp (UTC)');
+    expect(res.text).toContain("'=HYPERLINK");
+  });
 });

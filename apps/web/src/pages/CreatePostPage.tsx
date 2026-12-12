@@ -4,12 +4,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   INSTAGRAM_CAPTION_LIMIT,
   TONE_OPTIONS,
+  type CaptionVariantDTO,
   type Platform,
   type PostDTO,
 } from '@postpilot/shared';
 import {
   ArrowRight,
   CheckCircle2,
+  Layers,
   Loader2,
   RefreshCw,
   Save,
@@ -47,6 +49,7 @@ export function CreatePostPage() {
   const [newHashtag, setNewHashtag] = useState('');
   const [cta, setCta] = useState('');
   const [regenInstruction, setRegenInstruction] = useState('');
+  const [variants, setVariants] = useState<CaptionVariantDTO[]>([]);
   const [generateError, setGenerateError] = useState<string | null>(null);
 
   // Pre-fill first saved brand profile when loaded
@@ -81,6 +84,7 @@ export function CreatePostPage() {
 
   const switchPlatformTab = (platform: Platform) => {
     setActivePlatform(platform);
+    setVariants([]);
     const latest = (post?.versions ?? []).find((v) => v.platform === platform);
     if (latest) {
       setCaption(latest.caption);
@@ -160,6 +164,45 @@ export function CreatePostPage() {
       });
     },
   });
+
+  const variantsMutation = useMutation({
+    mutationFn: () => api.generateVariants(post!.id, { platform: activePlatform, count: 3 }),
+    onSuccess: (res) => {
+      setVariants(res.variants);
+      notify({
+        variant: 'success',
+        title: `Generated ${res.variants.length} A/B/C variants`,
+        description: 'Pick an option below to apply it to your draft.',
+      });
+    },
+    onError: (err) => {
+      notify({
+        variant: 'error',
+        title: 'Variant generation failed',
+        description: err instanceof ApiClientError ? err.message : 'AI request failed',
+      });
+    },
+  });
+
+  const applyVariant = (variant: CaptionVariantDTO) => {
+    setCaption(variant.caption);
+    setCta(variant.cta);
+    setVariants([]);
+    api
+      .editPost(post!.id, {
+        platform: activePlatform,
+        caption: variant.caption,
+        hashtags,
+        cta: variant.cta,
+      })
+      .then((res) => {
+        syncEditorFromPost(res.post, activePlatform);
+        notify({ variant: 'success', title: `Applied "${variant.angle}" variant` });
+      })
+      .catch(() => {
+        notify({ variant: 'info', title: `Loaded "${variant.angle}" into editor` });
+      });
+  };
 
   const submitMutation = useMutation({
     mutationFn: () => api.submitPost(post!.id),
@@ -578,7 +621,60 @@ export function CreatePostPage() {
                       {scope === 'all' ? 'Full Post' : scope}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    disabled={variantsMutation.isPending}
+                    onClick={() => variantsMutation.mutate()}
+                    className="inline-flex items-center gap-1 rounded-md border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  >
+                    <Layers className="h-3 w-3" />
+                    {variantsMutation.isPending ? 'Generating A/B...' : 'A/B Variants (3)'}
+                  </button>
                 </div>
+
+                {variants.length > 0 && (
+                  <div className="mt-3 space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Choose a Caption Variant ({activePlatform})
+                    </p>
+                    <div className="grid grid-cols-1 gap-2">
+                      {variants.map((v, idx) => (
+                        <div
+                          key={`${v.angle}-${idx}`}
+                          className="rounded-md border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                              Option {idx + 1}: {v.angle}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              {v.validationResult.blocked ? (
+                                <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                                  Blocked Claim
+                                </span>
+                              ) : (
+                                <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                  Compliant
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => applyVariant(v)}
+                                className="rounded bg-indigo-600 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-indigo-700"
+                              >
+                                Use Variant
+                              </button>
+                            </div>
+                          </div>
+                          <p className="mt-1.5 whitespace-pre-wrap text-slate-700 dark:text-slate-300">
+                            {v.caption}
+                          </p>
+                          <p className="mt-1 font-medium text-slate-500">CTA: {v.cta}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Actions */}

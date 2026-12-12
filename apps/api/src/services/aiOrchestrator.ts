@@ -1,7 +1,9 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import {
   llmMultiPlatformResponseSchema,
+  llmVariantsResponseSchema,
   platformContentSchema,
+  type CaptionVariantDTO,
   type Platform,
   type ValidationResult,
 } from '@postpilot/shared';
@@ -265,4 +267,70 @@ ${JSON.stringify(params.current, null, 2)}`;
     model,
     validationResult,
   };
+}
+
+export async function generateCaptionVariants(
+  params: {
+    businessName: string;
+    industry: string;
+    description: string;
+    topic: string;
+    targetAudience: string;
+    tone: string;
+    platform: Platform;
+    count: number;
+    hashtags: string[];
+  },
+  llmClient: LlmClient = defaultLlmClient,
+): Promise<{ variants: CaptionVariantDTO[]; model: string }> {
+  const systemPrompt = `You are a senior social media copywriter generating ${params.count} distinct A/B/C caption options for ${params.platform}.
+Return ONLY valid JSON:
+{
+  "variants": [
+    {
+      "angle": "short 2-3 word angle name (e.g., Storytelling, Benefit-Led, Question Hook)",
+      "caption": "platform-tailored caption",
+      "cta": "short call to action"
+    }
+  ]
+}
+Provide ${params.count} genuinely different angles. Respect ${
+    params.platform === 'INSTAGRAM' ? 'Instagram limit (<2,200 chars, visual + emojis)' : 'Facebook storytelling style'
+  }. Never invent statistics, guarantees, cures, or awards not in the business description.`;
+
+  const userPrompt = `Business: ${params.businessName} (${params.industry})
+Description: ${params.description}
+Topic: ${params.topic}
+Target Audience: ${params.targetAudience}
+Tone: ${params.tone}
+Platform: ${params.platform}
+Count: ${params.count}`;
+
+  const { data, model } = await generateValidatedJson(
+    llmClient,
+    systemPrompt,
+    userPrompt,
+    llmVariantsResponseSchema,
+  );
+
+  const variants: CaptionVariantDTO[] = [];
+  for (const v of data.variants) {
+    const validationResult = await validateContentClaims({
+      caption: v.caption,
+      hashtags: params.hashtags,
+      cta: v.cta,
+      businessName: params.businessName,
+      industry: params.industry,
+      businessDescription: params.description,
+      llmClient,
+    });
+    variants.push({
+      angle: v.angle,
+      caption: v.caption,
+      cta: v.cta,
+      validationResult,
+    });
+  }
+
+  return { variants, model };
 }

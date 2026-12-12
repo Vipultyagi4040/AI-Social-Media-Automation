@@ -2,6 +2,7 @@ import type {
   ApiErrorBody,
   ApprovalEventDTO,
   BusinessDTO,
+  CaptionVariantDTO,
   DashboardStatsDTO,
   Platform,
   PostDTO,
@@ -149,6 +150,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     });
+  },
+  generateVariants(id: string, body: { platform: Platform; count?: number }) {
+    return request<{ variants: CaptionVariantDTO[]; model: string }>(`/api/posts/${id}/variants`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  getAuditCsvUrl(id: string) {
+    return `${API_BASE}/api/posts/${id}/history/export`;
+  },
+  getJobsStreamUrl() {
+    return `${API_BASE}/api/jobs/stream`;
   },
   editPost(
     id: string,

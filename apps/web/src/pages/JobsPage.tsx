@@ -4,12 +4,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { JOB_STATUSES, PLATFORMS } from '@postpilot/shared';
 import { RefreshCw, RotateCcw, XCircle } from 'lucide-react';
 import { api, ApiClientError } from '../lib/api.ts';
+import { useJobStream } from '../hooks/useJobStream.ts';
 import { useToast } from '../components/ToastProvider.tsx';
 import { JobStatusBadge, PlatformBadge } from '../components/StatusBadge.tsx';
 
 export function JobsPage() {
   const { notify } = useToast();
   const queryClient = useQueryClient();
+  const { connected: sseConnected } = useJobStream(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const [status, setStatus] = useState(() => searchParams.get('status') ?? '');
   const [platform, setPlatform] = useState('');
@@ -68,7 +70,15 @@ export function JobsPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Publish Jobs</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Background BullMQ queue deliveries, exponential retries, and idempotency keys (auto-refreshes every 5s).
+            Background BullMQ queue deliveries, exponential retries, and idempotency keys{' '}
+            <span className="ml-1 inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  sseConnected ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+              />
+              {sseConnected ? 'SSE Live' : 'Polling 5s'}
+            </span>
           </p>
         </div>
         <button

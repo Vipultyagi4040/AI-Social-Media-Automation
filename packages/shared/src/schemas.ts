@@ -69,6 +69,24 @@ export const regeneratePostSchema = z.object({
   instruction: z.string().trim().max(400).optional(),
 });
 
+export const generateVariantsSchema = z.object({
+  platform: platformSchema,
+  count: z.coerce.number().int().min(2).max(3).default(3),
+});
+
+export const llmVariantsResponseSchema = z.object({
+  variants: z
+    .array(
+      z.object({
+        angle: z.string().trim().min(2).max(60),
+        caption: z.string().trim().min(5).max(5000),
+        cta: z.string().trim().min(3).max(300),
+      }),
+    )
+    .min(2)
+    .max(3),
+});
+
 export const editPostSchema = z.object({
   platform: platformSchema,
   caption: z.string().trim().min(1, 'Caption is required').max(5000),

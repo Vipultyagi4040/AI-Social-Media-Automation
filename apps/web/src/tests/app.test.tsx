@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LayoutDashboardIcon, FileTextIcon } from 'lucide-react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,7 @@ import { HighlightedText, ValidationPanel } from '../components/ClaimsHighlighte
 import { JobStatusBadge, PostStatusBadge } from '../components/StatusBadge.tsx';
 import { MultiLevelCollapsibleMenu } from '../components/ui/multi-level-collapsible-menu.tsx';
 import { FullScreenSignup } from '../components/ui/full-screen-signup.tsx';
+import { CalendarPage } from '../pages/CalendarPage.tsx';
 import { LoginPage } from '../pages/LoginPage.tsx';
 
 vi.mock('../components/AuthProvider.tsx', () => ({
@@ -117,5 +119,20 @@ describe('PostPilot Frontend Components', () => {
     fireEvent.click(screen.getByRole('button', { name: /Create a new account/i }));
     expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument();
     expect(screen.getByText(/Password must be at least 8 characters/i)).toBeInTheDocument();
+  });
+
+  it('renders Content Calendar view with weekday headers', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <CalendarPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: /Content Calendar/i })).toBeInTheDocument();
+    expect(screen.getByText('Mon')).toBeInTheDocument();
+    expect(screen.getByText('Sun')).toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { api } from '../lib/api.ts';
+import { useJobStream } from '../hooks/useJobStream.ts';
 import { JobStatusBadge, PostStatusBadge } from '../components/StatusBadge.tsx';
 import type { JobStatus, PostStatus } from '@postpilot/shared';
 
@@ -39,6 +40,7 @@ function renderActivityBadge(status: string) {
 }
 
 export function DashboardPage() {
+  const { connected: sseConnected } = useJobStream(true);
   const { data: stats, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['dashboard-stats'],
     queryFn: () => api.getDashboardStats(),
@@ -101,7 +103,15 @@ export function DashboardPage() {
             Dashboard
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Live overview of content approvals and publishing queue (auto-refreshes every 5s)
+            Live overview of content approvals and publishing queue{' '}
+            <span className="ml-1 inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  sseConnected ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+              />
+              {sseConnected ? 'SSE Live' : 'Polling 5s'}
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-2">

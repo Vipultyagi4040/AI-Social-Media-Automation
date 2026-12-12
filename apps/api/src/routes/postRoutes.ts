@@ -3,6 +3,7 @@ import {
   approvePostSchema,
   editPostSchema,
   generatePostSchema,
+  generateVariantsSchema,
   listPostsQuerySchema,
   publishPostSchema,
   regeneratePostSchema,
@@ -72,6 +73,20 @@ postRouter.post(
   },
 );
 
+postRouter.post(
+  '/:id/variants',
+  aiGenerateRateLimiter,
+  validateBody(generateVariantsSchema),
+  async (req, res, next) => {
+    try {
+      const result = await postService.generateVariants(req.user!.id, req.params.id!, req.body);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 postRouter.patch('/:id', validateBody(editPostSchema), async (req, res, next) => {
   try {
     const post = await postService.edit(req.user!.id, req.params.id!, req.body);
@@ -123,6 +138,18 @@ postRouter.get('/:id/history', async (req, res, next) => {
   try {
     const history = await postService.getHistory(req.user!.id, req.params.id!);
     res.status(200).json({ history });
+  } catch (err) {
+    next(err);
+  }
+});
+
+postRouter.get('/:id/history/export', async (req, res, next) => {
+  try {
+    const csv = await postService.exportAuditCsv(req.user!.id, req.params.id!);
+    const safeId = req.params.id!.replace(/[^a-zA-Z0-9_-]/g, '');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="post-${safeId}-audit.csv"`);
+    res.status(200).send(csv);
   } catch (err) {
     next(err);
   }
