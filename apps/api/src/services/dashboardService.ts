@@ -59,7 +59,6 @@ export const dashboardService = {
       }),
     ]);
 
-    // Build 7-day daily chart series
     const dayBuckets = new Map<string, { published: number; failed: number }>();
     for (let i = 6; i >= 0; i--) {
       const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);

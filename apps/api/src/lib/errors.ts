@@ -59,10 +59,12 @@ export class ExternalServiceError extends AppError {
 }
 
 function sanitizeErrorMessage(message: string): string {
-  // Never leak API keys or connection strings in error messages
+  // Never leak API keys, bearer tokens, JWTs, or connection strings in error messages
   return message
     .replace(/sk-[a-zA-Z0-9_-]{10,}/g, '[REDACTED]')
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED]')
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+    .replace(/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[REDACTED_JWT]')
     .replace(/postgresql:\/\/[^\s]+/gi, '[REDACTED_DB_URL]')
     .replace(/redis:\/\/[^\s]+/gi, '[REDACTED_REDIS_URL]');
 }

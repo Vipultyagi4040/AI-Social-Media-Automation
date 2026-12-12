@@ -131,7 +131,6 @@ export function CalendarPage() {
         </div>
       </div>
 
-      {/* Calendar Grid */}
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
@@ -203,7 +202,6 @@ export function CalendarPage() {
         )}
       </div>
 
-      {/* Upcoming Scheduled Queue */}
       <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold">
           Upcoming Scheduled Posts ({upcomingScheduled.length})

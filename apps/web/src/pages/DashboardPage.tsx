@@ -133,7 +133,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -188,7 +187,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Charts & Status Overview */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
@@ -300,7 +298,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Live Jobs & Recent Activity */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">

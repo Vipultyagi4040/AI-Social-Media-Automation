@@ -132,7 +132,6 @@ export const jobService = {
       scheduledFor: retryTimestamp,
     });
 
-    // Clean up any old failed BullMQ job
     if (job.bullmqJobId) {
       await removeQueuedJobIfPresent(job.bullmqJobId);
     }

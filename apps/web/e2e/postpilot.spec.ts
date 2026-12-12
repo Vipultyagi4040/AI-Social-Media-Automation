@@ -14,7 +14,6 @@ test('Full E2E flow: Login -> Generate -> Approve -> Publish -> Published', asyn
     data: { forceFail: false, failureRate: 0 },
   });
 
-  // Navigate to Create Post
   await page.getByRole('link', { name: 'New Post' }).first().click();
   await expect(page.getByRole('heading', { name: 'Create Post' })).toBeVisible();
 
@@ -22,7 +21,6 @@ test('Full E2E flow: Login -> Generate -> Approve -> Publish -> Published', asyn
   await page.getByPlaceholder(/Remote workers/i).fill('Coffee enthusiasts');
   await page.getByRole('button', { name: 'Generate Content' }).click();
 
-  // Wait for real LLM generation + compliance validation
   await expect(page.getByRole('button', { name: 'Submit for Approval' })).toBeVisible({
     timeout: 45_000,
   });
@@ -38,12 +36,10 @@ test('Full E2E flow: Login -> Generate -> Approve -> Publish -> Published', asyn
   await main.getByRole('button', { name: 'Queue Immediate Publish' }).click();
   await page.getByRole('button', { name: 'Publish Now', exact: true }).last().click();
 
-  // Wait for BullMQ worker to process jobs to Published
   await expect(main.getByText('Published', { exact: true }).first()).toBeVisible({
     timeout: 20_000,
   });
 
-  // Also verify Content Calendar bonus route loads cleanly
   await page.getByRole('button', { name: 'Content Calendar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Content Calendar' })).toBeVisible();
 

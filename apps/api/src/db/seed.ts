@@ -39,7 +39,6 @@ export async function seedDatabase(): Promise<void> {
   logger.info({ email }, 'Database seed completed');
 }
 
-// Run when invoked directly via tsx/node
 const isMain = process.argv[1]?.includes('seed');
 if (isMain) {
   seedDatabase()

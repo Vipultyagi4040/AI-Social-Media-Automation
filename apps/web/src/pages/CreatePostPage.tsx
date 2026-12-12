@@ -52,7 +52,6 @@ export function CreatePostPage() {
   const [variants, setVariants] = useState<CaptionVariantDTO[]>([]);
   const [generateError, setGenerateError] = useState<string | null>(null);
 
-  // Pre-fill first saved brand profile when loaded
   useEffect(() => {
     const first = businessesData?.businesses[0];
     if (first && !selectedBusinessId && !businessName) {
@@ -273,7 +272,6 @@ export function CreatePostPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Input Form */}
         <form
           onSubmit={handleSubmitForm}
           className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
@@ -430,7 +428,6 @@ export function CreatePostPage() {
           </button>
         </form>
 
-        {/* Right: AI Output & Editor */}
         <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900">
           {generateError && !post && (
             <div className="rounded-md border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
@@ -500,7 +497,6 @@ export function CreatePostPage() {
                 <ValidationPanel validation={activeVersion.validationResult} />
               )}
 
-              {/* Inline preview with highlighted claims when flagged */}
               {activeVersion?.validationResult?.flags.length ? (
                 <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950">
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -595,7 +591,6 @@ export function CreatePostPage() {
                 </div>
               </div>
 
-              {/* Regenerate Controls */}
               <div className="rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Regenerate with AI
@@ -677,7 +672,6 @@ export function CreatePostPage() {
                 )}
               </div>
 
-              {/* Actions */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {activeVersion

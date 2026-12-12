@@ -115,7 +115,6 @@ export function JobDetailPage() {
         </div>
       </div>
 
-      {/* Metadata Grid */}
       <div className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
         <div>
           <span className="text-xs text-slate-500">Provider</span>
@@ -167,7 +166,6 @@ export function JobDetailPage() {
         )}
       </div>
 
-      {/* Attempts Timeline */}
       <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold">
           Attempts Timeline ({job.jobAttempts?.length ?? 0})

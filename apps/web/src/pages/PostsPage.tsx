@@ -53,7 +53,6 @@ export function PostsPage() {
         </Link>
       </div>
 
-      {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative lg:col-span-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -130,7 +129,6 @@ export function PostsPage() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         {isLoading ? (
           <div className="space-y-2 p-6">

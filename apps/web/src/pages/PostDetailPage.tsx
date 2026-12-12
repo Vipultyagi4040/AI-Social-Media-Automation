@@ -238,7 +238,6 @@ export function PostDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
@@ -256,7 +255,6 @@ export function PostDetailPage() {
           </p>
         </div>
 
-        {/* Approval Action Bar */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -314,7 +312,6 @@ export function PostDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Content + Editor + Version History */}
         <div className="space-y-6 lg:col-span-7">
           <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
@@ -435,7 +432,6 @@ export function PostDetailPage() {
             )}
           </div>
 
-          {/* Version History */}
           <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <History className="h-4 w-4 text-slate-400" />
@@ -465,9 +461,7 @@ export function PostDetailPage() {
           </div>
         </div>
 
-        {/* Right: Publish Controls + Per-Platform Jobs + Approval Timeline */}
         <div className="space-y-6 lg:col-span-5">
-          {/* Publish / Schedule Card */}
           <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="text-sm font-semibold">Publish & Schedule</h2>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -587,7 +581,6 @@ export function PostDetailPage() {
             </div>
           </div>
 
-          {/* Per-Platform Jobs */}
           <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="text-sm font-semibold">
               Publish Jobs ({post.publishJobs?.length ?? 0})
@@ -634,7 +627,6 @@ export function PostDetailPage() {
             )}
           </div>
 
-          {/* Approval Timeline */}
           <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">Approval Timeline</h2>
@@ -677,7 +669,6 @@ export function PostDetailPage() {
         </div>
       </div>
 
-      {/* Confirmation Modals */}
       <ConfirmDialog
         open={rejectOpen}
         title="Reject Post"

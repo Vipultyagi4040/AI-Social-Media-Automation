@@ -53,7 +53,6 @@ export class MockProvider implements PublishingProvider {
       throw new ProviderDuplicateError(payload.idempotencyKey);
     }
 
-    // Small realistic network simulation (250ms)
     await new Promise((resolve) => setTimeout(resolve, 250));
 
     const config = await getMockProviderConfig();

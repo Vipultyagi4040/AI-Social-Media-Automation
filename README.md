@@ -135,7 +135,7 @@ PostPilot is a full-stack TypeScript application built for generating platform-t
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@db:5432/postpilot` |
 | `REDIS_URL` | Redis connection string for BullMQ & mock config | `redis://redis:6379` |
 | `PORT` | Express API port | `4000` |
-| `JWT_SECRET` | Secret for signing `httpOnly` JWT cookies | `change-me-to-a-long-random-secret` |
+| `JWT_SECRET` | Secret for signing `httpOnly` JWT cookies (min 32 chars in production) | `<generate-a-random-32-plus-char-secret>` |
 | `FRONTEND_URL` | Allowed CORS origin | `http://localhost:5173` |
 | `WORKER_CONCURRENCY` | BullMQ worker concurrency | `5` |
 | `LLM_PROVIDER` | `anthropic` \| `openai` \| `gemini` | `anthropic` |

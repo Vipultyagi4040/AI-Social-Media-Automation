@@ -77,7 +77,6 @@ export function SettingsPage() {
         </p>
       </div>
 
-      {/* Mock Provider Controls */}
       <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold">Mock Publishing Provider Controls</h2>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -132,7 +131,6 @@ export function SettingsPage() {
         )}
       </div>
 
-      {/* Brand Profiles */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-sm font-semibold">Saved Brand Profiles</h2>
