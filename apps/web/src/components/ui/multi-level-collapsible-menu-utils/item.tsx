@@ -3,13 +3,13 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const itemVariants = cva(
-  'flex w-full items-center gap-2 rounded-md text-left text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'flex w-full items-center gap-2.5 text-left text-sm outline-none',
   {
     variants: {
       size: {
-        default: 'px-3 py-2 text-sm',
-        sm: 'px-2.5 py-1.5 text-sm',
-        xs: 'px-2 py-1.5 text-xs',
+        default: 'px-3.5 py-2.5 text-sm',
+        sm: 'px-3 py-2 text-sm',
+        xs: 'text-[13px]',
       },
     },
     defaultVariants: {
@@ -27,7 +27,7 @@ const Item = React.forwardRef<HTMLButtonElement, ItemProps>(
     <button
       ref={ref}
       type={type}
-      className={cn(itemVariants({ size, className }))}
+      className={cn(itemVariants({ size }), className)}
       {...props}
     />
   ),
@@ -44,7 +44,7 @@ const ItemMedia = React.forwardRef<HTMLDivElement, ItemMediaProps>(
       ref={ref}
       className={cn(
         'flex shrink-0 items-center justify-center',
-        variant === 'icon' && '[&_svg]:h-3.5 [&_svg]:w-3.5',
+        variant === 'icon' && '[&_svg]:h-4 [&_svg]:w-4',
         className,
       )}
       {...props}

@@ -107,6 +107,8 @@ function NavMenuItem({
 }) {
   const isFolder = Boolean(item.items && item.items.length > 0);
   const isSelected = selectedId === item.id;
+  const isTopLevelGroup = level === 0 && isFolder;
+  const paddingLeft = `${level * 14 + 14}px`;
 
   if (isFolder) {
     return (
@@ -117,28 +119,38 @@ function NavMenuItem({
         <CollapsibleTrigger asChild>
           <Item
             className={cn(
-              'group/item cursor-pointer py-1.5 text-slate-600 hover:bg-accent hover:text-foreground dark:text-slate-300 data-[state=open]:text-foreground',
-              isSelected && 'bg-accent font-medium text-foreground',
+              isTopLevelGroup
+                ? 'neu-group-trigger cursor-pointer'
+                : 'neu-item cursor-pointer font-medium',
             )}
             size="xs"
-            style={{ paddingLeft: `${level * 12 + 8}px` }}
+            style={{ paddingLeft }}
           >
             <ItemMedia variant="icon">
-              <div className="size-3.5 text-muted-foreground group-hover/item:text-foreground">
+              <div
+                className="size-4"
+                style={{ color: isTopLevelGroup ? 'var(--neu-text)' : 'currentColor' }}
+              >
                 {item.icon}
               </div>
             </ItemMedia>
-            <ItemTitle className="text-sm group-data-[state=open]/collapsible:font-semibold">
+            <ItemTitle
+              className={cn(
+                'text-sm',
+                isTopLevelGroup ? 'font-bold' : 'group-data-[state=open]/collapsible:font-semibold',
+              )}
+            >
               {item.name}
             </ItemTitle>
             <ChevronRightIcon
               aria-hidden="true"
-              className="ml-auto size-4 text-muted-foreground transition-transform duration-150 group-data-[state=open]/collapsible:rotate-90"
+              className="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+              style={{ color: 'var(--neu-muted)' }}
             />
           </Item>
         </CollapsibleTrigger>
-        <CollapsibleContent className="overflow-hidden pt-0.5 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-          <div className="flex flex-col gap-0.5">
+        <CollapsibleContent className="overflow-hidden pt-1 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+          <div className="flex flex-col gap-1">
             {item.items?.map((child) => (
               <NavMenuItem
                 key={child.id}
@@ -157,24 +169,28 @@ function NavMenuItem({
 
   return (
     <Item
-      className={cn(
-        'group/item cursor-pointer py-1.5 text-slate-600 hover:bg-accent hover:text-foreground dark:text-slate-300',
-        'data-[active=true]:bg-indigo-50 data-[active=true]:font-medium data-[active=true]:text-indigo-700',
-        'dark:data-[active=true]:bg-indigo-950/60 dark:data-[active=true]:text-indigo-300',
-      )}
+      className="neu-item group/item cursor-pointer"
       data-active={isSelected}
       onClick={() => onSelect(item)}
       size="xs"
-      style={{ paddingLeft: `${level * 12 + 8}px` }}
+      style={{ paddingLeft }}
     >
       <ItemMedia variant="icon">
-        <div className="size-3.5 text-muted-foreground group-hover/item:text-foreground group-data-[active=true]/item:text-indigo-600 dark:group-data-[active=true]/item:text-indigo-400">
+        <div
+          className="size-4"
+          style={{ color: isSelected ? 'var(--neu-accent)' : 'currentColor' }}
+        >
           {item.icon}
         </div>
       </ItemMedia>
-      <ItemTitle className="text-sm">{item.name}</ItemTitle>
+      <ItemTitle className={cn('text-sm', isSelected && 'font-semibold')}>
+        {item.name}
+      </ItemTitle>
       {item.badge !== undefined && (
-        <span className="ml-auto rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <span
+          className="neu-pressed ml-auto rounded-full px-2 py-0.5 text-xs font-medium"
+          style={{ color: 'var(--neu-text)', fontSize: '12px' }}
+        >
           {item.badge}
         </span>
       )}
@@ -198,7 +214,7 @@ export function MultiLevelCollapsibleMenu({
   return (
     <Card className={cn('border-0 bg-transparent p-0 shadow-none', className)}>
       <CardContent className="p-0">
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1.5">
           {items.map((item) => (
             <NavMenuItem
               key={item.id}
@@ -221,7 +237,7 @@ export function Pattern() {
     <div className="min-h-64 w-full max-w-56">
       <Card className="p-0">
         <CardContent className="p-1">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             {defaultNavItems.map((item) => (
               <NavMenuItem
                 key={item.id}

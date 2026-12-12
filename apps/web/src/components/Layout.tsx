@@ -29,12 +29,10 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api.ts';
 import { useAuth } from './AuthProvider.tsx';
-import { Button } from './ui/button.tsx';
 import {
   MultiLevelCollapsibleMenu,
   type NavItem,
 } from './ui/multi-level-collapsible-menu.tsx';
-import { Separator } from './ui/separator.tsx';
 
 const DEFAULT_OPEN_IDS = new Set([
   'dashboard-group',
@@ -255,36 +253,45 @@ export function Layout() {
     >
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-card/85 backdrop-blur-md transition-transform lg:static lg:translate-x-0 ${
+        className={`neu-sidebar fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 flex-col transition-transform lg:sticky lg:top-0 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-14 items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white">
-              <Send className="h-3.5 w-3.5" />
+        <div className="flex h-16 items-center justify-between px-4">
+          <Link to="/" className="neu-focus flex items-center gap-3 rounded-xl">
+            <span
+              className="neu-raised-sm flex h-9 w-9 items-center justify-center rounded-[14px]"
+              style={{ color: 'var(--neu-accent)' }}
+            >
+              <Send className="h-4 w-4" />
             </span>
-            <span>PostPilot</span>
+            <span
+              className="text-base font-bold tracking-tight"
+              style={{ color: 'var(--neu-text)' }}
+            >
+              PostPilot
+            </span>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded p-1 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800"
+            className="neu-btn flex h-9 w-9 items-center justify-center rounded-[12px] lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <Separator />
-
-        <nav className="flex-1 overflow-y-auto p-2.5" aria-label="Primary navigation">
+        <nav
+          className="neu-scroll flex-1 overflow-y-auto px-3 pb-4 pt-1"
+          aria-label="Primary navigation"
+        >
           <MultiLevelCollapsibleMenu
             items={navItems}
             selectedId={selectedId}
@@ -293,34 +300,38 @@ export function Layout() {
           />
         </nav>
 
-        <Separator />
-
-        <div className="p-3">
-          <div className="mb-2.5 px-1.5">
-            <p className="truncate text-xs font-medium text-foreground">{user?.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+        <div className="px-3 pb-3 pt-2">
+          <div className="neu-pressed mb-2.5 rounded-[12px] px-3 py-2">
+            <p
+              className="truncate text-xs font-semibold"
+              style={{ color: 'var(--neu-text)' }}
+            >
+              {user?.name}
+            </p>
+            <p
+              className="truncate text-xs"
+              style={{ color: 'var(--neu-muted)' }}
+            >
+              {user?.email}
+            </p>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Button
+          <div className="flex items-center gap-2">
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               onClick={() => setDarkMode((v) => !v)}
-              className="h-8 flex-1 gap-1.5 text-xs"
+              className="neu-btn flex h-9 flex-1 items-center justify-center gap-1.5 px-2.5 text-xs font-medium"
             >
               {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
               {darkMode ? 'Light' : 'Dark'}
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               onClick={handleLogout}
-              className="h-8 flex-1 gap-1.5 text-xs"
+              className="neu-btn flex h-9 flex-1 items-center justify-center gap-1.5 px-2.5 text-xs font-medium"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out
-            </Button>
+            </button>
           </div>
         </div>
       </aside>
@@ -349,17 +360,17 @@ export function Layout() {
           </div>
         )}
 
-        <header className="flex h-12 items-center justify-between border-b border-border bg-card px-4 lg:hidden">
+        <header className="flex h-14 items-center justify-between px-4 lg:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="neu-btn flex h-9 w-9 items-center justify-center rounded-[12px]"
             aria-label="Open navigation"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-4 w-4" />
           </button>
           <span className="text-sm font-semibold">PostPilot</span>
-          <div className="w-8" />
+          <div className="w-9" />
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">

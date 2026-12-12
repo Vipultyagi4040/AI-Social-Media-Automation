@@ -22,6 +22,18 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 238.7 83.5% 66.7%;
     --radius: 0.5rem;
+
+    /* Neumorphism (Soft UI) Sidebar Tokens — Light */
+    --neu-bg: #e8ebf2;
+    --neu-light: #ffffff;
+    --neu-dark: #c8cddb;
+    --neu-text: #2b3040;
+    --neu-muted: #555d73;
+    --neu-accent: #4f46e5;
+    --neu-shadow-dist: 6px;
+    --neu-shadow-blur: 12px;
+    --neu-radius-sidebar: 0 24px 24px 0;
+    --neu-radius-item: 12px;
   }
 
   .dark {
@@ -42,9 +54,171 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 238.7 83.5% 66.7%;
+
+    /* Neumorphism (Soft UI) Sidebar Tokens — Dark */
+    --neu-bg: #1f232c;
+    --neu-light: #2a2f3a;
+    --neu-dark: #14171d;
+    --neu-text: #e6e9f2;
+    --neu-muted: #9aa3b8;
+    --neu-accent: #818cf8;
   }
 
   body {
     @apply bg-neutral-950 text-slate-100;
+  }
+}
+
+.neu-raised {
+  background: var(--neu-bg);
+  box-shadow:
+    var(--neu-shadow-dist) var(--neu-shadow-dist) var(--neu-shadow-blur) var(--neu-dark),
+    calc(var(--neu-shadow-dist) * -1) calc(var(--neu-shadow-dist) * -1) var(--neu-shadow-blur)
+      var(--neu-light);
+}
+
+.neu-raised-sm {
+  background: var(--neu-bg);
+  box-shadow:
+    3px 3px 6px var(--neu-dark),
+    -3px -3px 6px var(--neu-light);
+}
+
+.neu-pressed {
+  background: var(--neu-bg);
+  box-shadow:
+    inset 4px 4px 8px var(--neu-dark),
+    inset -4px -4px 8px var(--neu-light);
+}
+
+.neu-sidebar {
+  background-color: var(--neu-bg);
+  border-radius: var(--neu-radius-sidebar);
+  color: var(--neu-text);
+  box-shadow:
+    var(--neu-shadow-dist) var(--neu-shadow-dist) var(--neu-shadow-blur) var(--neu-dark),
+    -2px 0 12px var(--neu-dark);
+}
+
+.neu-item {
+  border-radius: var(--neu-radius-item);
+  padding: 10px 14px;
+  color: var(--neu-muted);
+  background: transparent;
+  transition:
+    box-shadow 200ms ease,
+    color 200ms ease;
+}
+
+.neu-item:hover {
+  background: var(--neu-bg);
+  color: var(--neu-text);
+  box-shadow:
+    3px 3px 6px var(--neu-dark),
+    -3px -3px 6px var(--neu-light);
+}
+
+.neu-item:active {
+  background: var(--neu-bg);
+  box-shadow:
+    inset 3px 3px 6px var(--neu-dark),
+    inset -3px -3px 6px var(--neu-light);
+}
+
+.neu-item:focus-visible,
+.neu-focus:focus-visible {
+  outline: 2px solid var(--neu-accent);
+  outline-offset: 2px;
+}
+
+.neu-item[data-active='true'] {
+  background: var(--neu-bg);
+  color: var(--neu-accent);
+  font-weight: 600;
+  box-shadow:
+    inset 4px 4px 8px var(--neu-dark),
+    inset -4px -4px 8px var(--neu-light);
+}
+
+.neu-group-trigger {
+  border-radius: var(--neu-radius-item);
+  padding: 10px 14px;
+  color: var(--neu-text);
+  font-weight: 700;
+  background: transparent;
+  transition:
+    box-shadow 200ms ease,
+    color 200ms ease;
+}
+
+.neu-group-trigger:hover {
+  background: var(--neu-bg);
+  box-shadow:
+    3px 3px 6px var(--neu-dark),
+    -3px -3px 6px var(--neu-light);
+}
+
+.neu-group-trigger:active {
+  background: var(--neu-bg);
+  box-shadow:
+    inset 3px 3px 6px var(--neu-dark),
+    inset -3px -3px 6px var(--neu-light);
+}
+
+.neu-group-trigger:focus-visible {
+  outline: 2px solid var(--neu-accent);
+  outline-offset: 2px;
+}
+
+.neu-btn {
+  background: var(--neu-bg);
+  color: var(--neu-text);
+  border-radius: var(--neu-radius-item);
+  box-shadow:
+    3px 3px 6px var(--neu-dark),
+    -3px -3px 6px var(--neu-light);
+  transition:
+    box-shadow 200ms ease,
+    color 200ms ease;
+}
+
+.neu-btn:hover {
+  color: var(--neu-accent);
+}
+
+.neu-btn:active {
+  box-shadow:
+    inset 3px 3px 6px var(--neu-dark),
+    inset -3px -3px 6px var(--neu-light);
+}
+
+.neu-btn:focus-visible {
+  outline: 2px solid var(--neu-accent);
+  outline-offset: 2px;
+}
+
+.neu-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--neu-dark) transparent;
+}
+
+.neu-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.neu-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.neu-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--neu-dark);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neu-item,
+  .neu-group-trigger,
+  .neu-btn {
+    transition: none;
   }
 }
