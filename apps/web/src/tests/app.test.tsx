@@ -7,6 +7,7 @@ import { HighlightedText, ValidationPanel } from '../components/ClaimsHighlighte
 import { JobStatusBadge, PostStatusBadge } from '../components/StatusBadge.tsx';
 import { MultiLevelCollapsibleMenu } from '../components/ui/multi-level-collapsible-menu.tsx';
 import { FullScreenSignup } from '../components/ui/full-screen-signup.tsx';
+import { BeamsBackground } from '../components/ui/beams-background.tsx';
 import { CalendarPage } from '../pages/CalendarPage.tsx';
 import { LoginPage } from '../pages/LoginPage.tsx';
 
@@ -134,5 +135,17 @@ describe('PostPilot Frontend Components', () => {
     expect(screen.getByRole('heading', { name: /Content Calendar/i })).toBeInTheDocument();
     expect(screen.getByText('Mon')).toBeInTheDocument();
     expect(screen.getByText('Sun')).toBeInTheDocument();
+  });
+
+  it('renders BeamsBackground standalone and with children', () => {
+    const { rerender } = render(<BeamsBackground />);
+    expect(screen.getByText(/Beams/i)).toBeInTheDocument();
+
+    rerender(
+      <BeamsBackground>
+        <div>Section Content</div>
+      </BeamsBackground>,
+    );
+    expect(screen.getByText('Section Content')).toBeInTheDocument();
   });
 });

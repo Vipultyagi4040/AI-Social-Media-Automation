@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './components/AuthProvider.tsx';
 import { ToastProvider } from './components/ToastProvider.tsx';
 import { Layout } from './components/Layout.tsx';
+import { BeamsBackground } from './components/ui/beams-background.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { CreatePostPage } from './pages/CreatePostPage.tsx';
@@ -44,27 +45,32 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
-            <Routes>
-              <Route path="/login" element={<LoginPage mode="login" />} />
-              <Route path="/signup" element={<LoginPage mode="signup" />} />
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <Layout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route path="/" element={<DashboardPage />} />
-                <Route path="/create" element={<CreatePostPage />} />
-                <Route path="/posts" element={<PostsPage />} />
-                <Route path="/posts/:id" element={<PostDetailPage />} />
-                <Route path="/jobs" element={<JobsPage />} />
-                <Route path="/jobs/:id" element={<JobDetailPage />} />
-                <Route path="/calendar" element={<CalendarPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-              </Route>
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <BeamsBackground className="fixed inset-0 z-0 pointer-events-none" intensity="strong">
+              {null}
+            </BeamsBackground>
+            <div className="relative z-10 min-h-screen">
+              <Routes>
+                <Route path="/login" element={<LoginPage mode="login" />} />
+                <Route path="/signup" element={<LoginPage mode="signup" />} />
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <Layout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/create" element={<CreatePostPage />} />
+                  <Route path="/posts" element={<PostsPage />} />
+                  <Route path="/posts/:id" element={<PostDetailPage />} />
+                  <Route path="/jobs" element={<JobsPage />} />
+                  <Route path="/jobs/:id" element={<JobDetailPage />} />
+                  <Route path="/calendar" element={<CalendarPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </div>
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>

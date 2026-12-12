@@ -72,7 +72,7 @@ export const FullScreenSignup = ({
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center overflow-hidden bg-slate-100 p-4 dark:bg-slate-950">
+    <div className="flex min-h-screen items-center justify-center overflow-hidden bg-transparent p-4">
       <div className="relative flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl shadow-xl md:flex-row">
         <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-transparent to-black/80" />
         <div className="pointer-events-none absolute inset-y-0 left-0 z-[2] flex overflow-hidden backdrop-blur-2xl">

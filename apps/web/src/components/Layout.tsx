@@ -49,7 +49,7 @@ export function Layout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(
-    () => localStorage.getItem('postpilot_theme') === 'dark',
+    () => localStorage.getItem('postpilot_theme') !== 'light',
   );
 
   useEffect(() => {
@@ -246,7 +246,13 @@ export function Layout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div
+      className={`flex min-h-screen ${
+        darkMode
+          ? 'bg-transparent text-slate-100'
+          : 'bg-slate-50/75 text-slate-900 backdrop-blur-[2px]'
+      }`}
+    >
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
@@ -255,7 +261,7 @@ export function Layout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-card transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-card/85 backdrop-blur-md transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
