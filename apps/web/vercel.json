@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
   "installCommand": "npm install --prefix ../..",
   "buildCommand": "npm run build -w @postpilot/shared --prefix ../.. && npm run build",
   "outputDirectory": "dist",
