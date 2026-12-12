@@ -17,7 +17,7 @@ services:
     dockerContext: .
     plan: free
     healthCheckPath: /api/health
-    dockerCommand: sh -c "npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma && node apps/api/dist/db/seed.js && (node apps/api/dist/worker.js &) && exec node apps/api/dist/server.js"
+    dockerCommand: node apps/api/dist/start.js
     envVars:
       - key: NODE_ENV
         value: production
