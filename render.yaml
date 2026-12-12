@@ -5,7 +5,7 @@ databases:
     plan: free
 
 services:
-  - type: redis
+  - type: keyvalue
     name: postpilot-redis
     plan: free
     ipAllowList: []
@@ -17,10 +17,7 @@ services:
     dockerContext: .
     plan: free
     healthCheckPath: /api/health
-    dockerCommand: >
-      sh -c "npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma &&
-             node apps/api/dist/db/seed.js &&
-             node apps/api/dist/server.js"
+    dockerCommand: sh -c "npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma && node apps/api/dist/db/seed.js && (node apps/api/dist/worker.js &) && exec node apps/api/dist/server.js"
     envVars:
       - key: NODE_ENV
         value: production
@@ -32,13 +29,15 @@ services:
           property: connectionString
       - key: REDIS_URL
         fromService:
-          type: redis
+          type: keyvalue
           name: postpilot-redis
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL
         sync: false
+      - key: WORKER_CONCURRENCY
+        value: "5"
       - key: LLM_PROVIDER
         value: gemini
       - key: LLM_MODEL
@@ -53,29 +52,3 @@ services:
         value: demo@postpilot.app
       - key: DEMO_USER_PASSWORD
         value: Demo@12345
-
-  - type: worker
-    name: postpilot-worker
-    runtime: docker
-    dockerfilePath: ./apps/api/Dockerfile
-    dockerContext: .
-    plan: starter
-    dockerCommand: node apps/api/dist/worker.js
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: DATABASE_URL
-        fromDatabase:
-          name: postpilot-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: postpilot-redis
-          property: connectionString
-      - key: WORKER_CONCURRENCY
-        value: "5"
-      - key: PUBLISH_PROVIDER
-        value: mock
-      - key: MOCK_FAILURE_RATE
-        value: "0.3"
