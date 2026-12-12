@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  FACEBOOK
+  INSTAGRAM
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum VersionSource {
+  AI
+  MANUAL
+}
+
+enum ApprovalAction {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  EDITED
+  OVERRIDE
+}
+
+enum JobStatus {
+  SCHEDULED
+  QUEUED
+  PROCESSING
+  PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+enum AttemptOutcome {
+  SUCCESS
+  FAILURE
+}
+
+model User {
+  id             String          @id @default(uuid()) @db.Uuid
+  email          String          @unique
+  passwordHash   String          @map("password_hash")
+  name           String
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz()
+  businesses     Business[]
+  posts          Post[]
+  approvalEvents ApprovalEvent[]
+
+  @@map("users")
+}
+
+model Business {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String
+  industry    String
+  description String   @db.Text
+  defaultTone String   @default("professional") @map("default_tone")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  posts Post[]
+
+  @@index([userId])
+  @@map("businesses")
+}
+
+model Post {
+  id               String     @id @default(uuid()) @db.Uuid
+  businessId       String     @map("business_id") @db.Uuid
+  topic            String
+  targetAudience   String     @map("target_audience")
+  tone             String
+  status           PostStatus @default(DRAFT)
+  currentVersionId String?    @map("current_version_id") @db.Uuid
+  createdBy        String     @map("created_by") @db.Uuid
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz()
+
+  business       Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  creator        User            @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  versions       PostVersion[]
+  approvalEvents ApprovalEvent[]
+  publishJobs    PublishJob[]
+
+  @@index([status])
+  @@index([businessId])
+  @@index([createdBy])
+  @@map("posts")
+}
+
+model PostVersion {
+  id               String        @id @default(uuid()) @db.Uuid
+  postId           String        @map("post_id") @db.Uuid
+  versionNo        Int           @map("version_no")
+  platform         Platform
+  caption          String        @db.Text
+  hashtags         String[]      @db.Text
+  cta              String        @db.Text
+  source           VersionSource @default(AI)
+  prompt           String?       @db.Text
+  model            String?
+  validationResult Json          @map("validation_result") @db.JsonB
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+
+  post           Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  approvalEvents ApprovalEvent[]
+  publishJobs    PublishJob[]
+
+  @@index([postId, platform, versionNo])
+  @@map("post_versions")
+}
+
+model ApprovalEvent {
+  id              String         @id @default(uuid()) @db.Uuid
+  postId          String         @map("post_id") @db.Uuid
+  versionId       String         @map("version_id") @db.Uuid
+  actorId         String         @map("actor_id") @db.Uuid
+  action          ApprovalAction
+  comment         String?        @db.Text
+  contentSnapshot Json?          @map("content_snapshot") @db.JsonB
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz()
+
+  post    Post        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  version PostVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  actor   User        @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@map("approval_events")
+}
+
+model PublishJob {
+  id             String     @id @default(uuid()) @db.Uuid
+  postId         String     @map("post_id") @db.Uuid
+  versionId      String     @map("version_id") @db.Uuid
+  platform       Platform
+  status         JobStatus  @default(QUEUED)
+  scheduledFor   DateTime?  @map("scheduled_for") @db.Timestamptz()
+  idempotencyKey String     @unique @map("idempotency_key")
+  attempts       Int        @default(0)
+  maxAttempts    Int        @default(4) @map("max_attempts")
+  lastError      String?    @map("last_error") @db.Text
+  bullmqJobId    String?    @map("bullmq_job_id")
+  provider       String     @default("mock")
+  providerPostId String?    @map("provider_post_id")
+  publishedAt    DateTime?  @map("published_at") @db.Timestamptz()
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz()
+
+  post        Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  version     PostVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  jobAttempts JobAttempt[]
+
+  @@index([status])
+  @@index([scheduledFor])
+  @@index([postId])
+  @@map("publish_jobs")
+}
+
+model JobAttempt {
+  id               String         @id @default(uuid()) @db.Uuid
+  jobId            String         @map("job_id") @db.Uuid
+  attemptNo        Int            @map("attempt_no")
+  startedAt        DateTime       @default(now()) @map("started_at") @db.Timestamptz()
+  finishedAt       DateTime?      @map("finished_at") @db.Timestamptz()
+  outcome          AttemptOutcome
+  errorMessage     String?        @map("error_message") @db.Text
+  providerResponse Json?          @map("provider_response") @db.JsonB
+
+  job PublishJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, attemptNo])
+  @@map("job_attempts")
+}
+
+model ProviderDelivery {
+  id             String   @id @default(uuid()) @db.Uuid
+  provider       String
+  idempotencyKey String   @unique @map("idempotency_key")
+  providerPostId String   @map("provider_post_id")
+  payload        Json     @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("provider_deliveries")
+}

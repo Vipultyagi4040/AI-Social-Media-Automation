@@ -1,0 +1,29 @@
+{
+  "name": "postpilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PostPilot — AI-Powered Social Media Content & Publishing Automation Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n shared,api,worker,web -c cyan,blue,magenta,green \"npm run dev -w @postpilot/shared\" \"npm run dev -w @postpilot/api\" \"npm run dev:worker -w @postpilot/api\" \"npm run dev -w @postpilot/web\"",
+    "build": "npm run build -w @postpilot/shared && npm run build -w @postpilot/api && npm run build -w @postpilot/web",
+    "test": "npm test -w @postpilot/shared && npm test -w @postpilot/api && npm test -w @postpilot/web",
+    "lint": "eslint packages apps --ext .ts,.tsx",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,json}\" \"apps/**/*.{ts,tsx,json,css}\"",
+    "typecheck": "npm run typecheck -w @postpilot/shared && npm run typecheck -w @postpilot/api && npm run typecheck -w @postpilot/web",
+    "db:migrate": "npm run db:migrate -w @postpilot/api",
+    "db:seed": "npm run db:seed -w @postpilot/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  }
+}
